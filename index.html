@@ -392,23 +392,34 @@ fetch("https://api.dayzero.energy/market/crude")
     var t = document.getElementById("crude-ticker"); if (t) t.style.display = "none";
   });
 
-// Fetch today's public brief teaser — updates visible title and what-happened only
-fetch("https://api.dayzero.energy/market/today-brief")
-  .then(function(r){ return r.json(); })
-  .then(function(d){
-    if (!d.available) return;
-    var titleEl = document.getElementById("teaser-title");
-    var textEl = document.getElementById("teaser-text");
-    var locEl = document.getElementById("teaser-loc");
-    var chipEl = document.getElementById("teaser-chip");
-    if (chipEl && d.edition) chipEl.textContent = "Edition " + d.edition;
-    if (titleEl && d.title) titleEl.textContent = d.title;
-    if (textEl && d.what_happened) textEl.textContent = d.what_happened;
-    if (locEl && d.location) locEl.textContent = d.location;
-  })
-  .catch(function(){});
 </script>
 
+
+<script>
+(async function loadTeaser() {
+  try {
+    const res = await fetch('https://api.dayzero.energy/briefs/latest-teaser?t=' + Date.now());
+    const data = await res.json();
+    if (!data.teaser) return;
+
+    const t = data.teaser;
+    const parts = (t.email_subject || '').split(' · ');
+    const incidentTitle = parts[0] || '';
+
+    const chipEl = document.getElementById('teaser-chip');
+    const titleEl = document.getElementById('teaser-title');
+    const locEl = document.getElementById('teaser-loc');
+    const textEl = document.getElementById('teaser-text');
+
+    if (chipEl) chipEl.textContent = 'Edition ' + t.edition;
+    if (titleEl) titleEl.textContent = incidentTitle;
+    if (locEl) locEl.textContent = incidentTitle.split(',').slice(-1)[0].trim();
+    if (textEl) textEl.textContent = 'Full investigation available to subscribers. Today\'s brief covers the immediate cause, contributing factors, root cause, lesson learned, and one action your team can apply before the next shift.';
+  } catch (e) {
+    console.log('Teaser load failed:', e.message);
+  }
+})();
+</script>
 
 <script>
 async function submitTrialForm(e) {
